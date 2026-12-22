@@ -24,8 +24,8 @@ This project is part Snakemake workflow (v4) and part bash scripting.
 │   |   └── other             <- MAF and missing data filters
 │   ├── repeat_abundance 
 │   ├── snpcalling           <- custom scripts for genotyping and variant filtering
-│   |   ├──  shufflevcf.sh   <- sample 100K snps
-│   |   └── 
+│   |   ├── shufflevcf.sh    <- sample 100K snps
+│   |   └── prep_ref.sh
 │   └── modeling             <- linear mixed models
 │   |   └── linear.models.R 
 │   └── figures              <- standalone manuscript figures
