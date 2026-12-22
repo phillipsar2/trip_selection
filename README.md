@@ -26,7 +26,11 @@ This project is part Snakemake workflow (v4) and part bash scripting.
 │   ├── snpcalling           <- custom scripts for genotyping and variant filtering
 │   |   ├──  shufflevcf.sh   <- sample 100K snps
 │   |   └── 
-│   └── modeling <- scripts for linear mixed models
+│   └── modeling             <- scripts for linear mixed models
+│   |   └── linear.models.R 
+│   └── figures
+│   |   ├──  
+│   |   └── 
 ├── data 
 │   ├── 
 │   |── 
