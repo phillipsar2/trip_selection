@@ -16,6 +16,8 @@ This project is part Snakemake workflow (v4) and part bash scripting.
 ├─  environment.yml 
 ├─  scripts
 │   ├── ebg <- genotyping
+│   |   ├──  ebg2glmatrix.R
+│   |   └── 
 │   ├── kinship <- genomic relatedness matrix
 │   ├── repeat_abundance <- 
 │   └── snpcalling <- custom scripts for genotyping and variant filtering
