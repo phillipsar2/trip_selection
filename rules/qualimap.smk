@@ -3,7 +3,7 @@
 # http://qualimap.conesalab.org/doc_html/command_line.html
 # https://sites.google.com/a/brown.edu/bioinformatics-in-biomed/qualimap-command-line
 
-# (14) quality assessment
+# (4a) quality assessment
 rule qualimap:
     input:
         "data/interm/rg_bam/{bam}.dedup.add_rg.bam"
