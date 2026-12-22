@@ -2,7 +2,7 @@
 #### code modified from: https://github.com/phillipsar2/poa_genome
 #### Thank you to Alyssa Phillips for reference code and her immense amount of guidance
 
-# align reads to the reference genome
+# (1) align reads to the reference genome
 # module load bwa-mem2/2.2.1_x64-linux
 rule bwa_map:
     input:
@@ -15,6 +15,9 @@ rule bwa_map:
     shell:
         "bwa-mem2 mem -t {threads} {input.ref} {input.r1} {input.r2} |"
         "samtools view -Sb > {output}"
+
+        
+# (2) Sort BAM
 # take intermediate bam file, sorts and stores in different directory
 # module load samtools/1.9 
 rule samtools_sort: 
@@ -30,7 +33,7 @@ rule samtools_sort:
         shell("samtools sort -T {params.tmp} -@ {threads} {input} > {output}")
         shell("rm -rf {params.tmp}")
 
-# mark duplicate reads
+# (3) Mark duplicate reads
 ## module load GATK/4.2.3.0
 rule mark_dups:
     input:
@@ -52,7 +55,7 @@ rule mark_dups:
         --TMP_DIR={params.tmp}")
         shell("rm -rf {params.tmp}")
 
-# merge sorted bams
+# (4) Merge multiple bams for each genotype (2 per)
 rule merge_bams:
     input:
         A = "data/interm/mark_dups/{mergeA}.dedup.bam",
@@ -63,8 +66,7 @@ rule merge_bams:
     shell:
         """samtools merge -@ {threads} {output} {input.A} {input.B}"""
 
-"""
-# add read groups to merged BAM file
+# (5) add read groups to merged BAM file
 rule add_rg:
     input:
         "data/interm/merge/{bam}.dedup.bam"
@@ -86,9 +88,9 @@ rule add_rg:
         --TMP_DIR {params.tmp} \
         --CREATE_INDEX=true")
         shell("rm -rf {params.tmp}")
-"""
 
-# generate VCFs from BAM files
+
+# (6) Call variants with mpileup
 # https://samtools.github.io/bcftools/bcftools.html#call
 # module load bcftools/1.10.2
 rule vcf_gen:
@@ -107,7 +109,7 @@ rule vcf_gen:
         bcftools index -t {output}
         """
 
-# Select only bialleleic SNPs
+# (7) Select only bialleleic SNPs
 rule get_snps:
     input:
         ref = config["ref"],
@@ -125,13 +127,16 @@ rule get_snps:
         -O {output}
         """
 
+###
+### Variant Filtering
+###
+
 # filtering primarily followed GATK's best practices for non-model organisms https://evodify.com/gatk-in-non-model-organism/
 
-# Filtering diagnostics -- selected 3 vcfs to execute on bash instead
+# (8) Filtering diagnostics -- selected 3 vcfs to execute on bash instead
 # Extract variant quality scores (used to detertmine criteria for hard filter) 
 # https://gatk.broadinstitute.org/hc/en-us/articles/360037499012?id=3225
 # https://gatk.broadinstitute.org/hc/en-us/articles/360037499012?id=3225 (from Alyssa)
-"""
 rule diagnostics:
     input:
         vcf = "data/vcf/snps/scaf_20,scaf_21.snps.vcf","data/vcf/snps/scaf_8.snps.vcf.gz","data/vcf/snps/scaf_111,scaf_112,scaf_113.snps.vcf.gz",
@@ -144,9 +149,8 @@ rule diagnostics:
         -V {input.vcf} \
         -F CHROM -F POS -F QUAL -F QD -F DP -F MQ -F AD \
         -O {output}")
-"""
 
-# Apply hard filtering following GATK best practices - remove low confidence sites
+# (9) Apply hard filtering following GATK best practices - remove low confidence sites
 # https://gatk.broadinstitute.org/hc/en-us/articles/360035531112?id=23216#2 https://gatk.broadinstitute.org/hc/en-us/articles/360037499012?id=3225
 rule hard_filter:
     input:
@@ -165,67 +169,8 @@ rule hard_filter:
         shell("gatk SelectVariants -V {output.filt} --exclude-filtered true \
         -O {output.exclude}")
 
-# filtering for different genotype depths; removes indidivuals at a site
-# compared 5 different depth options:
-##### 2 - 4
-##### 2 - 8
-##### 2 - 12
-##### 1 - 8 (chosen depth filter in the end)
-##### 1 - 12
-rule depth2_4:
-    input:
-        ref = config["ref"],
-        vcf = config["hard.excl"]
-    output:
-        filt = "data/vcf/depth_filter/DP2_4/{scaf}.DP2_4.filtered.snps.vcf.gz",
-        exclude = "data/vcf/depth_filter/DP2_4/{scaf}.nocall.DP2_4.filtered.snps.vcf.gz"
-    run:
-        shell("gatk VariantFiltration \
-        -R {input.ref} \
-        -V {input.vcf} \
-        -G-filter \"DP < 2 || DP > 4\" \
-        -G-filter-name [DP_2-4] \
-        --set-filtered-genotype-to-no-call true \
-        -O {output.filt}")
-        shell("gatk SelectVariants -V {output.filt} --exclude-filtered true \
-        -O {output.exclude}")
-
-rule depth2_8:
-    input:
-        ref = config["ref"],
-        vcf = config["hard.excl"]
-    output:
-        filt = "data/vcf/depth_filter/DP2_8/{scaf}.DP2_8.filtered.snps.vcf.gz",
-        exclude = "data/vcf/depth_filter/DP2_8/{scaf}.nocall.DP2_8.filtered.snps.vcf.gz"
-    run:
-        shell("gatk VariantFiltration \
-        -R {input.ref} \
-        -V {input.vcf} \
-        -G-filter \"DP < 2 || DP > 8\" \
-        -G-filter-name [DP_2-8] \
-        --set-filtered-genotype-to-no-call true \
-        -O {output.filt}")
-        shell("gatk SelectVariants -V {output.filt} --exclude-filtered true \
-        -O {output.exclude}")
-
-rule depth2_12:
-    input:
-        ref = config["ref"],
-        vcf = config["hard.excl"]
-    output:
-        filt = "data/vcf/depth_filter/DP2_12/{scaf}.DP2_12.filtered.snps.vcf.gz",
-        exclude = "data/vcf/depth_filter/DP2_12/{scaf}.nocall.DP2_12.filtered.snps.vcf.gz"
-    run:
-        shell("gatk VariantFiltration \
-        -R {input.ref} \
-        -V {input.vcf} \
-        -G-filter \"DP < 2 || DP > 12\" \
-        -G-filter-name [DP_2-12] \
-        --set-filtered-genotype-to-no-call true \
-        -O {output.filt}")
-        shell("gatk SelectVariants -V {output.filt} --exclude-filtered true \
-        -O {output.exclude}")
-
+# (10) Filtering for different genotype depths; removes indidivuals at a site
+# initially compared 5 different depth options: 2-4, 2-8, 2-12, 1-8, 1-12
 rule depth1_12:
     input:
         ref = config["ref"],
@@ -244,53 +189,9 @@ rule depth1_12:
         shell("gatk SelectVariants -V {output.filt} --exclude-filtered true \
         -O {output.exclude}")
 
-rule depth1_8:
-    input:
-        ref = config["ref"],
-        vcf = config["hard.excl"]
-    output:
-        filt = config["dp.filt"],
-        exclude = config["dp.excl"]
-    run:
-        shell("gatk VariantFiltration \
-        -R {input.ref} \
-        -V {input.vcf} \
-        -G-filter \"DP < 1 || DP > 8\" \
-        -G-filter-name [DP_1-8] \
-        --set-filtered-genotype-to-no-call true \
-        -O {output.filt}")
-        shell("gatk SelectVariants -V {output.filt} --exclude-filtered true \
-        -O {output.exclude}")
-
-# max no call - set the maximum proportions of individuals at a site that can be missing (from the depth filter)
+# (11) max no call - set the maximum proportions of individuals at a site that can be missing (from the depth filter)
 #               for the site to not be removed
 # max no call fraction set to 20%
-rule max_no_call2_4:
-    input:
-        vcf = "data/vcf/depth_filter/DP2_4/{scaf}.DP2_4.filtered.snps.vcf.gz"
-    output:
-        nocall = "data/vcf/max_no_call/DP2_4/{scaf}.maxnocall.DP2_4.filtered.snps.vcf.gz"
-    run:
-        shell("gatk SelectVariants -V {input.vcf} \
-        --exclude-filtered true --max-nocall-fraction .2 -O {output.nocall}")
-
-rule max_no_call2_8:
-    input:
-        vcf = "data/vcf/depth_filter/DP2_8/{scaf}.DP2_8.filtered.snps.vcf.gz"
-    output:
-        nocall = "data/vcf/max_no_call/DP2_8/{scaf}.maxnocall.DP2_8.filtered.snps.vcf.gz"
-    run:
-        shell("gatk SelectVariants -V {input.vcf} \
-        --exclude-filtered true --max-nocall-fraction .2 -O {output.nocall}")
-
-rule max_no_call2_12:
-    input:
-        vcf = "data/vcf/depth_filter/DP2_12/{scaf}.DP2_12.filtered.snps.vcf.gz"
-    output:
-        nocall = "data/vcf/max_no_call/DP2_12/{scaf}.maxnocall.DP2_12.filtered.snps.vcf.gz"
-    run:
-        shell("gatk SelectVariants -V {input.vcf} \
-        --exclude-filtered true --max-nocall-fraction .2 -O {output.nocall}")
 
 rule max_no_call1_12:
     input:
@@ -301,16 +202,7 @@ rule max_no_call1_12:
         shell("gatk SelectVariants -V {input.vcf} \
         --exclude-filtered true --max-nocall-fraction .2 -O {output.nocall}")
 
-rule max_no_call1_8:
-    input:
-        vcf = config["dp.filt"]
-    output:
-        nocall = "data/vcf/max_no_call/DP1_8/{scaf}.maxnocall.DP1_8.filtered.snps.vcf.gz"
-    run:
-        shell("gatk SelectVariants -V {input.vcf} \
-        --exclude-filtered true --max-nocall-fraction .2 -O {output.nocall}")
-
-# merge VCFs
+# (12) merge VCFs across scaffolds
 rule merge_vcf:
     input:
         expand(config["max.no.call"], scaf = SCAF)
@@ -320,7 +212,7 @@ rule merge_vcf:
         shell("module load bcftools")
         shell("bcftools concat {input} -Oz -o {output}")
 
-# VCFs had incorrect sample naming
+# (13) Rename/correct samples in VCF
 ## merged final VCF had samples renamed using bash script
 rule resample:
     input:
