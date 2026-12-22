@@ -13,17 +13,19 @@ This project is part Snakemake workflow (v4) and part bash scripting.
 |   ├── qualimap.smk               <- quality assessment of alignment
 |   ├── genotypingpolyploids.smk   <- genotyping
 |   └── bedtools.smk               <- calculate coverage of genomic elements
-├─  environment.yml 
 ├─  scripts
 │   ├── ebg                        <- genotyping
 │   |   ├── ebg2glmatrix.R
 │   |   ├── create.20k.ebg.af.sh
 │   |   └── create.20k.ebg.af.R
-│   ├── kinship <- genomic relatedness matrix
-│   |   ├── 
-│   |   └── GUSrelate.R
-│   ├── repeat_abundance <- 
-│   ├── snpcalling <- custom scripts for genotyping and variant filtering
+│   ├── kinship           
+│   |   ├── tdact_pca.R       <- filter 20k variants and run PCA
+│   |   ├── GUSrelate.R       <- filter 100k variants and calculate genomic relatedness matrix
+│   |   └── other             <- MAF and missing data filters
+│   ├── repeat_abundance 
+│   ├── snpcalling           <- custom scripts for genotyping and variant filtering
+│   |   ├──  shufflevcf.sh   <- sample 100K snps
+│   |   └── 
 │   └── modeling <- scripts for linear mixed models
 ├── data 
 │   ├── 
@@ -36,9 +38,11 @@ This project is part Snakemake workflow (v4) and part bash scripting.
 │   ├── 
 │   └── 
 ├── reports
-├── qc <- quality check output for raw data
+├── qc                 <- quality check output for raw data
+├── bamstomerge.tsv    <- files names per genotype to be merged
 ├── Snakefile
-├── config.py
+├── config.yaml
+├─  environment0.yml 
 ├── submit.json
 └── submit.sh
 </pre>
