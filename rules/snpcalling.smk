@@ -1,6 +1,6 @@
-### CREATING AND FILTERING VCFs FROM SEQUENCES ###
-#### code modified from: https://github.com/phillipsar2/poa_genome
-#### Thank you to Alyssa Phillips for reference code and her immense amount of guidance
+###
+### Read mapping
+###
 
 # (1) align reads to the reference genome
 # module load bwa-mem2/2.2.1_x64-linux
