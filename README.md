@@ -15,10 +15,10 @@ This project is part Snakemake workflow (v4) and part bash scripting.
 |   └── bedtools.smk               <- calculate coverage of genomic elements
 ├─  environment.yml 
 ├─  scripts
-│   ├── 
-│   ├── 
-│   ├── 
-│   └── 
+│   ├── ebg <- genotyping
+│   ├── kinship <- genomic relatedness matrix
+│   ├── repeat_abundance <- 
+│   └── snpcalling <- custom scripts for genotyping and variant filtering
 ├── data 
 │   ├── 
 │   |── 
