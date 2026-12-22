@@ -1,18 +1,20 @@
-### Making matrices to calculate genotype depth in polyploids ###
+###
+### Estimate genotype likelihoods
+###
 
-# create alternative and total allele count matrices for each unmerged vcf along with error file
+# (14) Create alternative and total allele count matrices for each unmerged vcf along with error file
 # to be used as input for EBG
 rule unzip:
     input:
         config["renamed.vcf"]
     output:
-        "data/vcf/final/rename/{scaf}.DP1_8.final.rename.vcf"
+        "data/vcf/final/rename/{scaf}.DP1_12.final.rename.vcf"
     run:
         shell("gunzip -d {input}")
 
 rule create_input:
     input:
-        vcf = "data/vcf/final/rename/{scaf}.DP1_8.final.rename.vcf"
+        vcf = "data/vcf/final/rename/{scaf}.DP1_12.final.rename.vcf"
     output:
         alt = "{scaf}.alt.txt",
         tot = "{scaf}.tot.txt",
@@ -29,7 +31,7 @@ rule move_input:
         err = "{scaf}.err.txt",
         samp = "{scaf}.sample_names.txt",
         loci = "{scaf}.loci_positions.txt",
-        vcf = "data/vcf/final/rename/{scaf}.DP1_8.final.rename.vcf"
+        vcf = "data/vcf/final/rename/{scaf}.DP1_12.final.rename.vcf"
     output:
         alt = "data/ebg/input/{scaf}.alt.txt",
         ref = "data/ebg/input/{scaf}.tot.txt",
@@ -44,7 +46,7 @@ rule move_input:
         shell("mv {input.loci} data/ebg/input/")
         shell("gzip {input.vcf}")
 
-# run ebg on each scaffold individually
+# (15) Run ebg on each scaffold individually
 rule diseq_ebg:
     input:
         alt = "data/ebg/input/{scaf}.alt.txt",
@@ -79,7 +81,7 @@ rule diseq_ebg:
         --prefix {params.prefix}
         """
 
-# convert ebg PL output to GL matrix 
+# (16) convert ebg PL output to GL matrix 
 rule gl_mat:
     input:
         tot = "data/ebg/input/{snps}.tot.txt",
@@ -92,25 +94,3 @@ rule gl_mat:
         """
         Rscript scripts/ebg/ebg2glmatrix.R --tot {input.tot} -p 4 --geno {input.geno} -s {input.snps} {input.pl}
         """
-
-# assessing convergence of entropy output by generating traceplots
-rule trace_plot:
-    input:
-        "data/entropy/output/mcmc.20k.noNA.k{kclusters}.c{chain}.hdf5"
-    output:
-        "data/entropy/output/traceplots.k{kclusters}.c{chain}.pdf"
-    script:
-        "Rscript rules/assess.convergence.snake.R {input}"
-
-# assessing convergence of entropy output by lookting at R^ statistic across 3 chains for a given K
-rule r_hat:
-    input:
-        chain1 = "data/entropy/output/mcmc.20k.noNA.k{kclusters}.c1.hdf5",
-        chain2 = "data/entropy/output/mcmc.20k.noNA.k{kclusters}.c2.hdf5",
-        chain3 = "data/entropy/output/mcmc.20k.noNA.k{kclusters}.c3.hdf5"
-    output:
-        "data/entropy/output/rstat.k{kclusters}.txt"
-    run:
-        shell("module load bio3")
-        shell("source activate entropy-2.0")
-        shell("entropy -p q -s 4 {input.chain1} {input.chain2} {input.chain3} -o {output}")
