@@ -31,16 +31,7 @@ This project is part Snakemake workflow (v4) and part bash scripting.
 │   └── figures
 │   |   ├──  
 │   |   └── 
-├── data 
-│   ├── 
-│   |── 
-│   |   ├──  
-│   |   └── 
-│   ├── 
-│   ├── 
-│   ├── 
-│   ├── 
-│   └── 
+├── data               <- data file output
 ├── reports
 ├── qc                 <- quality check output for raw data
 ├── bamstomerge.tsv    <- files names per genotype to be merged
