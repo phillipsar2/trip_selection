@@ -55,7 +55,7 @@ rule mark_dups:
         --TMP_DIR={params.tmp}")
         shell("rm -rf {params.tmp}")
 
-# (4) Merge multiple bams for each genotype (2 per)
+# (4b) Merge multiple bams for each genotype (2 per)
 rule merge_bams:
     input:
         A = "data/interm/mark_dups/{mergeA}.dedup.bam",
