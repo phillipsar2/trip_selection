@@ -4,4 +4,37 @@ Project managed by Julianna Porter and Alyssa Phillips
 ## Citation
 
 ## Project structure
-This project is a Snakemake repository (vXX).
+This project is part Snakemake workflow (v4) and part bash scripting.
+
+<pre>
+├── README.md   
+├── rules
+|   ├── snp_calling.smk            <- read mapping and variant calling
+|   ├── qualimap.smk               <- quality assessment of alignment
+|   ├── genotypingpolyploids.smk   <- genotyping
+|   └── bedtools.smk               <- calculate coverage of genomic elements
+├─  environment.yml 
+├─  scripts
+│   ├── 
+│   ├── 
+│   ├── 
+│   └── 
+├── data 
+│   ├── 
+│   |── 
+│   |   ├──  
+│   |   └── 
+│   ├── 
+│   ├── 
+│   ├── 
+│   ├── 
+│   └── 
+├── reports
+├── qc <- quality check output for raw data
+├── Snakefile
+├── config.py
+├── submit.json
+└── submit.sh
+</pre>
+
+
