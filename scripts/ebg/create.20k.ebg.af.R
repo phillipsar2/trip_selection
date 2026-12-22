@@ -9,7 +9,7 @@ library("dplyr", lib.loc = "~/R_Packages/R3.6.3")
 library(stats)
 
 # load filtered, unzipped vcf
-vcf <- read.vcfR(file = "data/vcf/final/ALL.DP1_8.rename.vcf.gz")
+vcf <- read.vcfR(file = "data/vcf/final/ALL.DP1_12.rename.vcf.gz")
 
 # extract allele depth
 ad <- extract.gt(vcf, element = 'AD', as.numeric = F)
