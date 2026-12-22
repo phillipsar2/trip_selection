@@ -12,17 +12,8 @@ rule unzip:
     run:
         shell("gunzip -d {input}")
 
-rule create_input:
-    input:
-        vcf = "data/vcf/final/rename/{scaf}.DP1_12.final.rename.vcf"
-    output:
-        alt = "{scaf}.alt.txt",
-        tot = "{scaf}.tot.txt",
-        err = "{scaf}.err.txt",
-        sam = "{scaf}.sample_names.txt",
-        loci = "{scaf}.loci_positions.txt"
-    script:
-        "createinput.snake.R"
+# (15) create_input
+# create.20k.ebg.af.sh
 
 rule move_input:
     input:
@@ -46,7 +37,7 @@ rule move_input:
         shell("mv {input.loci} data/ebg/input/")
         shell("gzip {input.vcf}")
 
-# (15) Run ebg on each scaffold individually
+# (16) Run ebg on each scaffold individually
 rule diseq_ebg:
     input:
         alt = "data/ebg/input/{scaf}.alt.txt",
@@ -81,7 +72,7 @@ rule diseq_ebg:
         --prefix {params.prefix}
         """
 
-# (16) convert ebg PL output to GL matrix 
+# (17) convert ebg PL output to GL matrix 
 rule gl_mat:
     input:
         tot = "data/ebg/input/{snps}.tot.txt",
